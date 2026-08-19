@@ -74,3 +74,43 @@ def predict_image(model, image: Image.Image, class_names):
         })
         
     return results
+
+def is_bird_image(validator_model, image: Image.Image):
+    """
+    Checks if the uploaded image contains a bird using a pre-trained ImageNet classifier.
+    """
+    from tensorflow.keras.applications.mobilenet_v2 import preprocess_input, decode_predictions
+    
+    if image.mode != "RGB":
+        image = image.convert("RGB")
+        
+    image_resized = image.resize((224, 224))
+    img_array = np.array(image_resized)
+    img_array = np.expand_dims(img_array, axis=0)
+    img_array = preprocess_input(img_array)
+    
+    preds = validator_model.predict(img_array)
+    
+    # ImageNet classes 7 to 146 are strictly bird species.
+    # We also check top 5 decoded keywords just in case.
+    top_class_idx = np.argmax(preds[0])
+    if 7 <= top_class_idx <= 146:
+        return True
+        
+    decoded = decode_predictions(preds, top=5)[0]
+    
+    bird_keywords = ['bird', 'cock', 'hen', 'ostrich', 'brambling', 'finch', 'junco', 'bunting', 
+                     'robin', 'bulbul', 'jay', 'magpie', 'chickadee', 'ouzel', 'kite', 'eagle', 
+                     'vulture', 'owl', 'grouse', 'ptarmigan', 'prairie_chicken', 'peacock', 'quail', 
+                     'partridge', 'parrot', 'macaw', 'cockatoo', 'lorikeet', 'coucal', 'bee_eater', 
+                     'hornbill', 'hummingbird', 'jacamar', 'toucan', 'drake', 'merganser', 'goose', 
+                     'swan', 'stork', 'spoonbill', 'flamingo', 'heron', 'egret', 'bittern', 'crane', 
+                     'limpkin', 'gallinule', 'coot', 'bustard', 'turnstone', 'sandpiper', 'redshank', 
+                     'dowitcher', 'oystercatcher', 'pelican', 'penguin', 'albatross']
+                     
+    for _, class_name, _ in decoded:
+        class_name_lower = class_name.lower()
+        if any(keyword in class_name_lower for keyword in bird_keywords):
+            return True
+            
+    return False

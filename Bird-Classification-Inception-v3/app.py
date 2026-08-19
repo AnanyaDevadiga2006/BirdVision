@@ -2,7 +2,7 @@ import streamlit as st
 from PIL import Image
 import pandas as pd
 import matplotlib.pyplot as plt
-from utils.predictor import load_model, load_class_names, predict_image
+from utils.predictor import load_model, load_class_names, predict_image, is_bird_image
 import os
 
 # --- PAGE CONFIGURATION ---
@@ -80,13 +80,15 @@ with st.sidebar:
 @st.cache_resource
 def get_inference_tools():
     try:
+        from tensorflow.keras.applications.mobilenet_v2 import MobileNetV2
         model = load_model()
         class_names = load_class_names()
-        return model, class_names, None
+        validator_model = MobileNetV2(weights='imagenet')
+        return model, class_names, validator_model, None
     except Exception as e:
-        return None, None, str(e)
+        return None, None, None, str(e)
 
-model, class_names, load_error = get_inference_tools()
+model, class_names, validator_model, load_error = get_inference_tools()
 
 # --- MAIN CONTENT ---
 if page == "Home & Classify":
@@ -121,8 +123,13 @@ if page == "Home & Classify":
                     if st.button("🔍 Classify Bird", type="primary", use_container_width=True):
                         with st.spinner("Analyzing image..."):
                             try:
-                                predictions = predict_image(model, image, class_names)
-                                st.session_state['predictions'] = predictions
+                                if is_bird_image(validator_model, image):
+                                    predictions = predict_image(model, image, class_names)
+                                    st.session_state['predictions'] = predictions
+                                    st.session_state['is_bird'] = True
+                                else:
+                                    st.session_state['predictions'] = None
+                                    st.session_state['is_bird'] = False
                             except Exception as e:
                                 st.error(f"Error during prediction: {str(e)}")
                                 
@@ -130,7 +137,20 @@ if page == "Home & Classify":
                     st.error("We couldn't process this image. Please upload a valid JPG, JPEG, or PNG image.")
             
             with col2:
-                if 'predictions' in st.session_state and st.session_state['predictions']:
+                if 'is_bird' in st.session_state and not st.session_state['is_bird']:
+                    st.markdown("""
+                        <div class="result-card" style="border-left: 5px solid #ef4444;">
+                            <h3 style="color:#ef4444; margin-top:0;">NO BIRD DETECTED</h3>
+                            <p style="font-size: 1.1rem; color: #475569;">Please upload an image containing a bird.</p>
+                        </div>
+                    """, unsafe_allow_html=True)
+                    if st.button("↺ Try Another Image", use_container_width=True):
+                        if 'predictions' in st.session_state:
+                            st.session_state.pop('predictions')
+                        if 'is_bird' in st.session_state:
+                            st.session_state.pop('is_bird')
+                        st.rerun()
+                elif 'predictions' in st.session_state and st.session_state['predictions']:
                     predictions = st.session_state['predictions']
                     top_pred = predictions[0]
                     conf = top_pred['probability']
@@ -187,7 +207,10 @@ if page == "Home & Classify":
                         """, unsafe_allow_html=True)
                         
                     if st.button("↺ Classify Another Bird", use_container_width=True):
-                        st.session_state.pop('predictions')
+                        if 'predictions' in st.session_state:
+                            st.session_state.pop('predictions')
+                        if 'is_bird' in st.session_state:
+                            st.session_state.pop('is_bird')
                         st.rerun()
 
 elif page == "About Model":

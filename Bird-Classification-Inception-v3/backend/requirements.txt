@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+python-multipart
+# Add root dependencies for ML (already in ../requirements.txt)
+# tensorflow
+# numpy
+# pillow

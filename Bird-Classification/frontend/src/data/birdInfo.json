@@ -1,0 +1,20 @@
+{
+  "INDIAN ROLLER": {
+    "scientificName": "Coracias benghalensis",
+    "habitat": "Open woodland, grassland and agricultural areas",
+    "diet": "Insects and small animals",
+    "distribution": "South Asia"
+  },
+  "ALBATROSS": {
+    "scientificName": "Diomedeidae",
+    "habitat": "Open ocean",
+    "diet": "Squid, fish, krill",
+    "distribution": "Southern Ocean and North Pacific"
+  },
+  "BALD EAGLE": {
+    "scientificName": "Haliaeetus leucocephalus",
+    "habitat": "Seacoasts, rivers, large lakes, and other bodies of water with an abundance of fish",
+    "diet": "Fish, carrion, smaller birds and rodents",
+    "distribution": "North America"
+  }
+}

@@ -1,6 +1,14 @@
 import classNames from '../../../data/class_names.json';
 
 /**
+ * Removes Wikipedia-style headings like "== Heading ==" from text.
+ */
+export function cleanText(text) {
+  if (!text || typeof text !== 'string') return text;
+  return text.replace(/==.*?==\s*/g, '').trim();
+}
+
+/**
  * Normalizes a requested species name to the EXACT model class name.
  * E.g. 'Indian Roller' -> 'INDIAN ROLLER'
  */

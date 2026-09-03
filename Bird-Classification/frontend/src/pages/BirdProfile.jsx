@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Image as ImageIcon, Info, Target, Map, Leaf, Bug, Loader2 } from 'lucide-react';
 import BirdImage from '../components/BirdImage';
 import { useEffect } from 'react';
-import { getDisplayName } from '../utils/speciesUtils';
+import { getDisplayName, cleanText } from '../utils/speciesUtils';
 
 export default function BirdProfile({ birdName, onBack }) {
   const [info, setInfo] = useState(null);
@@ -25,7 +25,13 @@ export default function BirdProfile({ birdName, onBack }) {
       })
       .then(data => {
         if (isMounted) {
-          setInfo(data);
+          const cleanedData = { ...data };
+          ['habitat', 'diet', 'distribution', 'behaviour', 'did_you_know'].forEach(key => {
+            if (cleanedData[key]) {
+              cleanedData[key] = cleanText(cleanedData[key]);
+            }
+          });
+          setInfo(cleanedData);
           setInfoState('loaded');
         }
       })

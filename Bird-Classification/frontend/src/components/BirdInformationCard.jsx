@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Info, Target, Map, Leaf, Bug } from 'lucide-react';
+import { cleanText } from '../utils/speciesUtils';
 
 export default function BirdInformationCard({ birdName, confidence }) {
   const [info, setInfo] = useState({
@@ -30,9 +31,9 @@ export default function BirdInformationCard({ birdName, confidence }) {
         if (isMounted) {
           setInfo({
             scientificName: data.scientific_name || "Information unavailable",
-            habitat: data.habitat || "Information unavailable",
-            diet: data.diet || "Information unavailable",
-            distribution: data.distribution || "Information unavailable"
+            habitat: cleanText(data.habitat) || "Information unavailable",
+            diet: cleanText(data.diet) || "Information unavailable",
+            distribution: cleanText(data.distribution) || "Information unavailable"
           });
         }
       })
